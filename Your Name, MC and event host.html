@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Your Name, MC and event host</title>
+    <meta name="claude:search"
+        content="A one-page interactive CV website for an MC (event host). Visitors switch between event types to see a sample run of show, filter past experience, and build a booking message to copy. It has a dark stage look with a gold spotlight that follows the pointer.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #5a0a16;
+            --bg-grad: radial-gradient(ellipse 80% 50% at 15% 12%, #a61c32 0%, transparent 60%), radial-gradient(ellipse 70% 45% at 85% 38%, #8f1226 0%, transparent 65%), radial-gradient(ellipse 90% 55% at 50% 95%, #35040c 0%, transparent 70%), linear-gradient(165deg, #780f20 0%, #4f0814 50%, #2b040a 100%);
+            --card: rgba(44, 6, 13, .68);
+            --ink: #fff6f6;
+            --soft: #efc2c9;
+            --line: rgba(255, 218, 218, .18);
+            --accent: #f4c95d;
+            --on: #2a0409;
+            color-scheme: dark;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(70px + env(safe-area-inset-top, 0px))
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg);
+            background-image: var(--bg-grad);
+            color: var(--ink);
+            font: 400 16px/1.6 'IBM Plex Serif', Georgia, serif
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto;
+            height: env(safe-area-inset-top, 0px);
+            background: #240308;
+            z-index: 10
+        }
+
+        h1,
+        h2,
+        h3,
+        .big {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            line-height: 1.05
+        }
+
+        nav {
+            position: sticky;
+            top: env(safe-area-inset-top, 0px);
+            z-index: 9;
+            background: rgba(58, 7, 15, .82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 4px 24px;
+            padding: 14px
+        }
+
+        nav a {
+            color: var(--ink);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color .2s
+        }
+
+        nav a:hover {
+            color: var(--accent)
+        }
+
+        .w {
+            max-width: 1000px;
+            margin: auto;
+            padding: 56px 20px
+        }
+
+        header {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #240308 0%, #4d0814 100%);
+            color: #fff;
+            border-bottom: 1px solid var(--line)
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(90deg, rgba(36, 3, 8, .68) 0%, rgba(36, 3, 8, .25) 60%, rgba(36, 3, 8, .35) 100%), radial-gradient(circle 340px at var(--x, 75%) var(--y, 30%), #f4c95d44, #c91d3844 45%, transparent 100%)
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            filter: blur(2px);
+            transform: scale(1.03);
+            opacity: .90;
+            pointer-events: none
+        }
+
+        .hero-bg .bg-slot {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at 30% 40%, rgba(244, 201, 93, .28), transparent 60%), radial-gradient(circle at 75% 60%, rgba(201, 29, 56, .35), transparent 65%)
+        }
+
+        .hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .hero {
+            position: relative;
+            z-index: 2;
+            min-height: 76vh;
+            padding-top: 72px;
+            padding-bottom: 96px;
+            display: flex;
+            align-items: center
+        }
+
+        .hero-copy {
+            width: 100%;
+            text-shadow: 0 4px 24px rgba(18, 2, 5, .75)
+        }
+
+        h1 {
+            font-size: clamp(2rem, 8.6vw, 6.2rem);
+            font-weight: 800;
+            margin-bottom: 18px;
+            white-space: nowrap
+        }
+
+        .sec-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: left
+        }
+
+        .sec-toggle:hover {
+            color: var(--accent)
+        }
+
+        .sec-toggle .chev {
+            font-size: .7em;
+            color: var(--accent);
+            transition: transform .2s
+        }
+
+        .sec-toggle[aria-expanded=false] .chev {
+            transform: rotate(-90deg)
+        }
+
+        h2 {
+            font-size: clamp(1.9rem, 5vw, 3rem);
+            margin-bottom: 24px
+        }
+
+        button,
+        .btn,
+        input,
+        select {
+            font: 600 1rem 'IBM Plex Serif', Georgia, serif;
+            border-radius: 99px;
+            padding: 11px 20px;
+            border: 1px solid var(--line);
+            background: rgba(44, 6, 13, .75);
+            color: var(--ink);
+            transition: border-color .2s, background-color .2s
+        }
+
+        select option {
+            background: #3a0610;
+            color: #fff6f6
+        }
+
+        button,
+        .btn {
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block
+        }
+
+        button:hover,
+        .btn:hover {
+            border-color: rgba(244, 201, 93, .6)
+        }
+
+        button[aria-pressed=true],
+        .main {
+            background: var(--accent);
+            color: var(--on);
+            border-color: var(--accent)
+        }
+
+        header .btn {
+            margin-top: 28px;
+            background: var(--accent);
+            color: var(--on);
+            border: 0
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px
+        }
+
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 12px 32px rgba(18, 2, 5, .28)
+        }
+
+        .soft {
+            color: var(--soft)
+        }
+
+        .ev-list {
+            display: grid;
+            gap: 20px
+        }
+
+        .ev-row {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 12px 32px rgba(18, 2, 5, .28)
+        }
+
+        .ev-head {
+            margin-bottom: 14px
+        }
+
+        .ev-head h3 {
+            font-size: 1.35rem;
+            color: var(--accent);
+            margin-bottom: 6px
+        }
+
+        .ev-photos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px
+        }
+
+        @media(max-width:560px) {
+            .ev-photos {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .more-wrap {
+            margin-top: 20px;
+            text-align: center
+        }
+
+        .job-trio {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 16px
+        }
+
+        .audio-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-top: 16px
+        }
+
+        .job-wide {
+            grid-column: 1 / -1
+        }
+
+        .audio-item {
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(36, 3, 8, .45)
+        }
+
+        .audio-item .audio-title {
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--ink)
+        }
+
+        .audio-item audio {
+            width: 100%;
+            height: 36px;
+            display: block
+        }
+
+        .audio-item .audio-note {
+            font-size: .78rem;
+            color: var(--soft);
+            margin-top: 4px
+        }
+
+        .job big,
+        .job .big {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: var(--accent);
+            display: block
+        }
+
+        .job {
+            transition: transform .2s, border-color .2s
+        }
+
+        .job:hover {
+            transform: translateY(-6px);
+            border-color: rgba(244, 201, 93, .45)
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+            align-content: start
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-width: 0;
+            font-weight: 400
+        }
+
+        #msg {
+            white-space: pre-line;
+            margin-bottom: 18px
+        }
+
+        .shot {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 100%;
+            margin-bottom: 0;
+            padding: 0;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            background: rgba(44, 6, 13, .5);
+            border: 1px dashed rgba(244, 201, 93, .55);
+            border-radius: 18px;
+            color: var(--soft);
+            font-size: .85rem
+        }
+
+        .shot:hover {
+            border-style: solid;
+            border-color: var(--accent)
+        }
+
+        .shot img,
+        #big img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            transition: transform .2s, border-color .2s
+        }
+
+        .contact-item:hover {
+            transform: translateY(-4px);
+            border-color: rgba(244, 201, 93, .55)
+        }
+
+        .contact-ico {
+            flex: 0 0 44px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: rgba(244, 201, 93, .14);
+            border: 1px solid rgba(244, 201, 93, .35);
+            color: var(--accent)
+        }
+
+        .contact-ico svg {
+            width: 22px;
+            height: 22px;
+            display: block
+        }
+
+        .contact-meta span {
+            display: block;
+            font-size: .8rem;
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        .contact-meta strong {
+            font-weight: 500;
+            word-break: break-word
+        }
+
+        dialog {
+            margin: auto;
+            width: min(720px, 92vw);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 16px;
+            background: #3a0610;
+            color: var(--ink)
+        }
+
+        dialog::backdrop {
+            background: #000c
+        }
+
+        #big {
+            height: 52vh;
+            display: grid;
+            place-items: center;
+            margin-bottom: 12px
+        }
+
+        #box-title {
+            text-align: center;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 10px
+        }
+
+        #thumbs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 8px;
+            max-height: 130px;
+            overflow-y: auto;
+            margin-bottom: 14px
+        }
+
+        #thumbs button {
+            padding: 0;
+            aspect-ratio: 4/3;
+            border-radius: 10px;
+            overflow: hidden;
+            font-size: .75rem;
+            display: grid;
+            place-items: center
+        }
+
+        #thumbs button[aria-current=true] {
+            border: 2px solid var(--accent);
+            background: rgba(244, 201, 93, .18)
+        }
+
+        #thumbs img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        #big img {
+            object-fit: contain;
+            min-height: 0
+        }
+
+        .marquee {
+            overflow: hidden
+        }
+
+        .track {
+            display: flex;
+            width: max-content;
+            animation: run 30s linear infinite
+        }
+
+        .marquee:hover .track {
+            animation-play-state: paused
+        }
+
+        .logo {
+            width: 180px;
+            height: 90px;
+            margin-right: 14px;
+            display: grid;
+            place-items: center;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            font-weight: 600;
+            color: var(--soft);
+            overflow: hidden
+        }
+
+        .logo img {
+            max-width: 85%;
+            max-height: 75%;
+            object-fit: contain
+        }
+
+        @keyframes run {
+            to {
+                transform: translateX(-50%)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important;
+                scroll-behavior: auto !important
+            }
+
+            .track {
+                animation: none;
+                width: auto;
+                flex-wrap: wrap;
+                gap: 14px 0
+            }
+
+            .logo[aria-hidden] {
+                display: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="top">
+        <!-- Put your 3 background photos in src -->
+        <div class="hero-bg" aria-hidden="false">
+            <div class="bg-slot"> <img src="https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/bg1.JPG" alt="">
+            </div>
+            <div class="bg-slot"> <img src="https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/bg3.JPG" alt="">
+            </div>
+            <div class="bg-slot"> <img src="https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/bg2.JPG" alt="">
+            </div>
+        </div>
+        <div class="w hero">
+            <div class="hero-copy">
+                <h1>MC THANH VY</h1>
+                <p>Giới thiệu bản thân.</p>
+                <a class="btn" href="#book">Check my availability</a>
+            </div>
+        </div>
+    </header>
+    <nav><a href="#show">SỰ KIỆN</a><a href="#tv">TRUYỀN HÌNH</a><a href="#work">Experience</a><a
+            href="#partners">Partners</a><a href="#book">Book</a><a href="#contact">Contact</a></nav>
+    <main>
+        <section class="w" id="show">
+            <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="show-body"><span>SỰ
+                        KIỆN</span><span class="chev" aria-hidden="true">▾</span></button></h2>
+            <div id="show-body">
+                <div class="row" id="types"></div>
+                <div id="show-panel">
+                    <div class="ev-list" id="show-events"></div>
+                    <div class="more-wrap" id="show-more"></div>
+                </div>
+            </div>
+        </section>
+        <section class="w" id="tv">
+            <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="tv-body"><span>TRUYỀN
+                        HÌNH</span><span class="chev" aria-hidden="true">▾</span></button></h2>
+            <div id="tv-body">
+                <div class="row" id="tv-types"></div>
+                <div id="tv-panel">
+                    <div class="ev-list" id="tv-events"></div>
+                    <div class="more-wrap" id="tv-more"></div>
+                </div>
+            </div>
+        </section>
+        <dialog id="box" aria-label="Photo viewer">
+            <div id="box-title"></div>
+            <div id="big"></div>
+            <div id="thumbs"></div>
+            <div class="row" style="margin:0;justify-content:center"><button type="button"
+                    id="prev">Previous</button><button type="button" id="next">Next</button><button type="button"
+                    class="main" id="close">Close</button></div>
+        </dialog>
+        <section class="w" id="work">
+            <h2>Experience</h2>
+            <div class="row" id="filters"></div>
+            <div class="split">
+                <article class="card job" data-t="Giảng dạy MC Nhí"><span class="big">Giảng dạy MC Nhí</span>
+                    <h3></h3>
+                    <p class="soft">Venue, students and your role.</p>
+                    <div class="job-trio"></div>
+                </article>
+                <article class="card job" data-t="Mentor cuộc thi"><span class="big">Mentor cuộc thi</span>
+                    <h3></h3>
+                    <p class="soft">Contest, mentees and your role.</p>
+                    <div class="job-trio"></div>
+                </article>
+                <article class="card job" data-t="Quán quân cuộc thi"><span class="big">Quán quân cuộc thi</span>
+                    <h3></h3>
+                    <p class="soft">Contest, year and achievement.</p>
+                    <div class="job-trio"></div>
+                </article>
+                <article class="card job job-wide" data-t="Lồng tiếng"><span class="big">Lồng tiếng</span>
+                    <h3></h3>
+                    <p class="soft">Voice-over, TVC và lồng tiếng nhân vật.</p>
+                    <div class="audio-list" id="voice-samples"></div>
+                </article>
+            </div>
+        </section>
+        <section class="w" id="partners">
+            <h2>Partners and clients</h2>
+            <div class="marquee">
+                <div class="track" id="track"></div>
+            </div>
+        </section>
+        <section class="w" id="book">
+            <h2>Book your date</h2>
+            <div class="split">
+                <form id="f" onsubmit="return false">
+                    <label>Event<select id="ev"></select></label>
+                    <label>Date<input type="date" id="date"></label>
+                    <label>Venue<input id="venue" placeholder="Hotel or hall name"></label>
+                </form>
+                <div class="card">
+                    <p id="msg"></p><button class="main" id="copy" type="button">Copy message</button>
+                    <p class="soft">Send it to: your phone, Zalo or email.</p>
+                </div>
+            </div>
+        </section>
+        <section class="w" id="contact">
+            <h2>Contact</h2>
+            <div class="contact-grid">
+                <a class="card contact-item" href="tel:0900000000">
+                    <div class="contact-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                    </div>
+                    <div class="contact-meta"><span>Phone</span><strong>0900 000 000</strong></div>
+                </a>
+                <a class="card contact-item" href="mailto:thanhvy.mc@example.com">
+                    <div class="contact-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="2" />
+                            <path d="m22 7-10 7L2 7" />
+                        </svg>
+                    </div>
+                    <div class="contact-meta"><span>Email</span><strong>thanhvy.mc@example.com</strong></div>
+                </a>
+                <a class="card contact-item" href="https://zalo.me/0900000000" target="_blank" rel="noopener">
+                    <div class="contact-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="2" />
+                            <text x="12" y="15.5" text-anchor="middle" fill="currentColor" font-size="8.2"
+                                font-weight="700" font-family="sans-serif">Zalo</text>
+                        </svg>
+                    </div>
+                    <div class="contact-meta"><span>Zalo</span><strong>zalo.me/0900000000</strong></div>
+                </a>
+                <a class="card contact-item" href="https://facebook.com/yourpage" target="_blank" rel="noopener">
+                    <div class="contact-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.7v3h2.6v8h3.2z" />
+                        </svg>
+                    </div>
+                    <div class="contact-meta"><span>Facebook</span><strong>facebook.com/yourpage</strong></div>
+                </a>
+            </div>
+        </section>
+    </main>
+    <script>
+        // Điền đường dẫn ảnh vào mảng photos (ví dụ: 'pictures/ten-anh.jpg')
+        const E = {
+            "Âm nhạc": {
+                events: [
+                    { title: "Khai Niên 2026 - Đại nhạc hội chào đón tân sinh viên khoa Chủ nghĩa xã hội khoa học - Học viện Báo chí và Tuyên truyền", desc: "Đại nhạc hội chào tân sinh viên với không khí bùng nổ, kết nối các tiết mục âm nhạc và giao lưu sân khấu.", photos: ['', '', ''] },
+                    { title: "“FPS 2025 - SEN'S RESONANCE” - Đại nhạc hội chào đón tân sinh viên khoa Chính trị học - Học viện Báo chí và Tuyên truyền", desc: "Dẫn dắt đêm đại nhạc hội chào tân sinh viên, giữ nhịp cảm xúc và khuấy động khán đài.", photos: ['', '', ''] },
+                    { title: "“ASCENSION - 2025” - Nhạc hội chào tân sinh viên Trường Đại học Y tế Công cộng", desc: "Đêm nhạc hội trẻ trung, sôi động, kết nối sinh viên qua các phần trình diễn nghệ thuật.", photos: ['', '', ''] },
+                    { title: "THANKS PARTY MAESTRO OF BEAUTY - BẬC THẦY CỦA BIẾN HOÁ", desc: "Tiệc tri ân và vinh danh sang trọng, dẫn dắt mạch chương trình tinh tế và giàu cảm xúc.", photos: ['', '', ''] },
+                    { title: "ĐÊM NHẠC TREESOUND - TREEBEE LÀNG HOA", desc: "Không gian âm nhạc ngoài trời gần gũi, giao lưu ấm cúng cùng nghệ sĩ và khán giả.", photos: ['', '', ''] }
+                ]
+            },
+            "Chính luận": {
+                events: [
+                    { title: "Chương trình: Phòng ngừa tội phạm lừa đảo trên không gian mạng qua hệ thống ngân hàng", desc: "Chương trình tuyên truyền trang nghiêm, truyền tải thông tin chuẩn xác và điều phối phần trao đổi chuyên đề.", photos: ['', '', ''] },
+                    { title: "Ngày hội tư vấn tuyển sinh - S.O.K", desc: "Dẫn dắt hoạt động tư vấn, kết nối học sinh - phụ huynh với diễn giả và ban tư vấn.", photos: ['', '', ''] }
+                ]
+            },
+            "Workshop": {
+                events: [
+                    { title: "WORKSHOP “CHẤP NHIÊN - KHAI PHÓNG THANH ÂM” - Trường Đại học Luật Hà Nội", desc: "Điều phối không gian chia sẻ, thực hành giọng nói và tương tác trực tiếp cùng sinh viên.", photos: ['', '', ''] },
+                    { title: "DYM x Panasonic R&D - Chương trình Mental Health: Giảm căng thẳng, lo âu", desc: "Dẫn dắt chương trình chăm sóc sức khỏe tinh thần cho doanh nghiệp, tạo bầu không khí cởi mở và lắng nghe.", photos: ['', '', ''] }
+                ]
+            },
+            "Cuộc thi": {
+                events: [
+                    { title: "Chung kết cuộc thi VOICE OUT LOUD - Liên Chi Đoàn Khoa Ngoại Ngữ Pháp Lý - Trường Đại học Luật Hà Nội", desc: "Giữ lửa sân khấu đêm chung kết, kết nối ban giám khảo và cổ vũ tinh thần thí sinh.", photos: ['https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/vol1.jpg', 'https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/vol2.jpg', 'https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/vol3.jpg'] },
+                    { title: "FESTIVAL PIANO TALENT TOÀN QUỐC 2026", desc: "Dẫn dắt chương trình tài năng âm nhạc quy mô toàn quốc với phong thái trang trọng và truyền cảm.", photos: ['https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/piano.jpg', 'https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/piano2.jpg', 'https://cdn.jsdelivr.net/gh/KFCBach/mc-cv-assets@main/piano3.jpg'] },
+                    { title: "Chung khảo casting - AJC Film Labs Project", desc: "Điều phối phần thi diễn xuất, phỏng vấn nhanh thí sinh và giữ nhịp chuyên nghiệp cho hội đồng chuyên môn.", photos: ['', '', ''] },
+                    { title: "Phần thi Người đẹp Báo chí - Press Beauty 2025", desc: "Dẫn dắt các phần thi trình diễn, ứng xử và tôn vinh vẻ đẹp trí tuệ của thí sinh.", photos: ['', '', ''] }
+                ]
+            }
+        };
+        const TV = {
+            "Bản tin": {
+                events: [
+                    { title: "MC-BTV Bản tin An Viên 24h - Kênh truyền hình HTV5 Bchannel", desc: "Dẫn dắt và biên tập bản tin thời sự - văn hóa hàng ngày với phong thái chuẩn mực, tin cậy.", photos: ['', '', ''] }
+                ]
+            },
+            "Talkshow": {
+                events: [
+                    { title: "Chuỗi talkshow truyền hình Chương trình Văn hoá Bchannel", desc: "Trò chuyện cùng khách mời về các giá trị văn hóa, di sản và đời sống tinh thần.", photos: ['', '', ''] },
+                    { title: "Chuỗi talkshow truyền hình Bước ngoặt cuộc đời", desc: "Đối thoại sâu lắng, khai thác hành trình vượt khó và dấu ấn thay đổi cuộc đời của nhân vật.", photos: ['', '', ''] }
+                ]
+            },
+            "Phóng sự": {
+                events: [
+                    { title: "Phóng sự: “Sắc đỏ Tổ quốc trong tim thế hệ trẻ”", desc: "Ghi hình thực tế, truyền tải tinh thần yêu nước và góc nhìn của thế hệ trẻ.", photos: ['', '', ''] },
+                    { title: "Phóng sự: “Hà Nội - Mùa hoa tháng ba”", desc: "Khắc họa nét đẹp văn hóa và sắc hoa đặc trưng của Thủ đô qua từng khung hình.", photos: ['', '', ''] },
+                    { title: "Phóng sự trải nghiệm Chương trình Văn hoá Bchannel", desc: "Trải nghiệm trực tiếp tại hiện trường, kết nối khán giả với những câu chuyện văn hóa đặc sắc.", photos: ['', '', ''] }
+                ]
+            }
+        };
+        const EXP_PHOTOS = {
+            "Giảng dạy MC Nhí": ['', '', ''],
+            "Mentor cuộc thi": ['', '', ''],
+            "Quán quân cuộc thi": ['', '', '']
+        };
+        const VOICE_SAMPLES = [
+            { title: "Mẫu giọng 1 — Quảng cáo / TVC", src: "" },
+            { title: "Mẫu giọng 2 — Thuyết minh / Kể chuyện", src: "" },
+            { title: "Mẫu giọng 3 — Lồng tiếng nhân vật", src: "" }
+        ];
+        const PARTNERS = Array.from({ length: 8 }, (_, i) => ({ name: 'Partner logo ' + (i + 1), logo: '' }));
+        const $ = id => document.getElementById(id);
+        function chips(box, names, pick, toggleable) {
+            names.forEach(n => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = n;
+                b.onclick = () => {
+                    const off = toggleable && b.getAttribute('aria-pressed') === 'true';
+                    press(box, off ? null : b);
+                    pick(off ? null : n);
+                };
+                box.append(b);
+            });
+            box.firstChild.click();
+        }
+        function press(box, b) { [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b)) }
+        let cur = 0, list = [];
+        const view = p => p.src ? Object.assign(new Image(), { src: p.src, alt: p.t + ' — Ảnh ' + p.n }) : document.createTextNode('Ảnh ' + p.n);
+        function show(i) {
+            cur = (i + list.length) % list.length;
+            const item = list[cur];
+            $('box-title').textContent = `${item.t} (${cur + 1}/${list.length})`;
+            $('big').replaceChildren(view(item));
+            $('thumbs').replaceChildren(...(list.length > 1 ? list.map((p, idx) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                if (idx === cur) b.setAttribute('aria-current', 'true');
+                b.append(p.src ? Object.assign(new Image(), { src: p.src, alt: '' }) : document.createTextNode(idx + 1));
+                b.onclick = () => show(idx);
+                return b;
+            }) : []));
+        }
+        function photoGrid(el, title, photos) {
+            const items = photos.map((src, i) => ({ t: title, src, n: i + 1 }));
+            el.replaceChildren(...items.map((p, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'shot';
+                b.append(view(p));
+                b.onclick = () => { list = items; show(i); $('box').showModal() };
+                return b;
+            }));
+        }
+        const EVENT_LIMIT = 2;
+        function renderEventRow(ev) {
+            const row = document.createElement('article');
+            row.className = 'ev-row';
+            const head = document.createElement('div');
+            head.className = 'ev-head';
+            head.append(
+                Object.assign(document.createElement('h3'), { textContent: ev.title }),
+                Object.assign(document.createElement('p'), { className: 'soft', textContent: ev.desc })
+            );
+            const grid = document.createElement('div');
+            grid.className = 'ev-photos';
+            photoGrid(grid, ev.title, ev.photos);
+            row.append(head, grid);
+            return row;
+        }
+        function setupShow(data, typesId, panelId, eventsId, moreId) {
+            chips($(typesId), Object.keys(data), t => {
+                const panel = $(panelId);
+                if (!t) { panel.hidden = true; return }
+                panel.hidden = false;
+                const events = data[t].events;
+                let expanded = false;
+                const draw = () => {
+                    const shown = expanded ? events : events.slice(0, EVENT_LIMIT);
+                    $(eventsId).replaceChildren(...shown.map(renderEventRow));
+                    const moreBox = $(moreId);
+                    if (events.length <= EVENT_LIMIT) { moreBox.replaceChildren(); return }
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = expanded ? 'Thu gọn' : `Xem thêm (${events.length - EVENT_LIMIT} sự kiện)`;
+                    btn.onclick = () => { expanded = !expanded; draw() };
+                    moreBox.replaceChildren(btn);
+                };
+                draw();
+            }, true);
+        }
+        document.querySelectorAll('.sec-toggle').forEach(btn => {
+            btn.onclick = () => {
+                const open = btn.getAttribute('aria-expanded') === 'true';
+                btn.setAttribute('aria-expanded', String(!open));
+                $(btn.getAttribute('aria-controls')).hidden = open;
+            };
+        });
+        setupShow(E, 'types', 'show-panel', 'show-events', 'show-more');
+        setupShow(TV, 'tv-types', 'tv-panel', 'tv-events', 'tv-more');
+        chips($('filters'), ['All', 'Giảng dạy MC Nhí', 'Mentor cuộc thi', 'Quán quân cuộc thi', 'Lồng tiếng'], t => document.querySelectorAll('.job').forEach(j => j.hidden = t !== 'All' && j.dataset.t !== t));
+        document.querySelectorAll('.job').forEach(j => {
+            const box = j.querySelector('.job-trio');
+            if (box) photoGrid(box, j.dataset.t, EXP_PHOTOS[j.dataset.t] || ['', '', '']);
+        });
+        $('voice-samples').replaceChildren(...VOICE_SAMPLES.map(s => {
+            const wrap = document.createElement('div');
+            wrap.className = 'audio-item';
+            wrap.append(Object.assign(document.createElement('div'), { className: 'audio-title', textContent: s.title }));
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            audio.preload = 'none';
+            if (s.src) audio.src = s.src;
+            wrap.append(audio);
+            if (!s.src) wrap.append(Object.assign(document.createElement('div'), { className: 'audio-note', textContent: 'Thêm file âm thanh (.mp3 / .wav) vào VOICE_SAMPLES' }));
+            return wrap;
+        }));
+        [['Sự kiện', E], ['Truyền hình', TV]].forEach(([label, data]) => { const g = document.createElement('optgroup'); g.label = label; Object.keys(data).forEach(k => g.append(new Option(k))); $('ev').append(g) });
+        function msg() { const d = $('date').value.split('-').reverse().join('/'); $('msg').textContent = `Hi, I would like to book you as MC.\nEvent: ${$('ev').value}\nDate: ${d || 'to be confirmed'}\nVenue: ${$('venue').value || 'to be confirmed'}`; $('copy').textContent = 'Copy message' }
+        $('f').oninput = msg; msg();
+        $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('msg').textContent); $('copy').textContent = 'Copied' } catch (e) { getSelection().selectAllChildren($('msg')); $('copy').textContent = 'Selected, now copy it' } };
+        $('prev').onclick = () => show(cur - 1); $('next').onclick = () => show(cur + 1); $('close').onclick = () => $('box').close();
+        [...PARTNERS, ...PARTNERS].forEach((p, i) => {
+            const d = document.createElement('div');
+            d.className = 'logo';
+            d.append(p.logo ? Object.assign(new Image(), { src: p.logo, alt: p.name }) : document.createTextNode(p.name));
+            if (i >= PARTNERS.length) d.setAttribute('aria-hidden', 'true');
+            $('track').append(d);
+        });
+        const h = $('top'); h.onpointermove = e => { const r = h.getBoundingClientRect(); h.style.setProperty('--x', e.clientX - r.left + 'px'); h.style.setProperty('--y', e.clientY - r.top + 'px') };
+    </script>
+</body>
+
+</html>
